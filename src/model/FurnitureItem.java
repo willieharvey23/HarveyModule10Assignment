@@ -1,10 +1,13 @@
 package model;
 
+import service.AppUtility;
 import service.Deliverable;
 
 // This is the abstract parent class for all furniture items.
 // It implements the Deliverable interface, so all furniture items must have a delivery cost.
 public abstract class FurnitureItem implements Deliverable {
+    private static int itemCounter = 0;
+
     private final String itemName;
     private final double price;
     private final String material;
@@ -14,6 +17,12 @@ public abstract class FurnitureItem implements Deliverable {
         this.itemName = itemName;
         this.price = price;
         this.material = material;
+        itemCounter++;
+    }
+
+    // Static method that returns the number of furniture item objects created.
+    public static int getItemCounter() {
+        return itemCounter;
     }
 
     // Returns the name of the furniture item.
@@ -32,12 +41,11 @@ public abstract class FurnitureItem implements Deliverable {
     }
 
     // Abstract method that each child class must define.
-    // This allows each furniture item to have its own description.
     public abstract String getDescription();
 
-    // This method returns a simple text version of the furniture item.
+    // This method controls how each furniture item appears in the combo box.
     @Override
     public String toString() {
-        return itemName + " | Material: " + material + " | Price: $" + String.format("%.2f", price);
+        return itemName + " | " + material + " | " + AppUtility.formatMoney(price);
     }
 }

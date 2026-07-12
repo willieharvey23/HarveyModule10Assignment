@@ -1,25 +1,47 @@
 package model;
 
 import java.util.ArrayList;
+import service.AppUtility;
 
 // This class represents a full customer order.
-// It stores the customer, the ordered items, and calculates totals.
+// It stores the customer, ordered items, and calculates totals.
 public class Order {
     private final Customer customer;
     private final ArrayList<OrderItem> items;
 
-    // This is a final constant because the tax rate should not change during the program.
+    // Static final variables are constants that do not change while the program runs.
     private static final double TAX_RATE = 0.07;
+    private static final double EXPRESS_DELIVERY_MULTIPLIER = 1.25;
+
+    private boolean expressDelivery;
 
     // Constructor that creates an order for one customer.
     public Order(Customer customer) {
         this.customer = customer;
         this.items = new ArrayList<>();
+        this.expressDelivery = false;
     }
 
     // Adds a furniture item and quantity to the order.
-    public void addItem(FurnitureItem item, int quantity) {
-        items.add(new OrderItem(item, quantity));
+    public OrderItem addItem(FurnitureItem item, int quantity, boolean assemblyIncluded) {
+        OrderItem orderItem = new OrderItem(item, quantity, assemblyIncluded);
+        items.add(orderItem);
+        return orderItem;
+    }
+
+    // Sets whether the customer selected express delivery.
+    public void setExpressDelivery(boolean expressDelivery) {
+        this.expressDelivery = expressDelivery;
+    }
+
+    // Checks if the order has no items.
+    public boolean isEmpty() {
+        return items.isEmpty();
+    }
+
+    // Removes all items from the order.
+    public void clearItems() {
+        items.clear();
     }
 
     // Calculates the subtotal for all ordered furniture items.
@@ -41,35 +63,55 @@ public class Order {
             deliveryTotal += orderItem.getDeliveryTotal();
         }
 
+        if (expressDelivery) {
+            deliveryTotal *= EXPRESS_DELIVERY_MULTIPLIER;
+        }
+
         return deliveryTotal;
     }
 
-    // Calculates tax using the subtotal and tax rate.
-    public double calculateTax() {
-        return calculateSubtotal() * TAX_RATE;
-    }
-
-    // Calculates the final total including subtotal, tax, and delivery.
-    public double calculateGrandTotal() {
-        return calculateSubtotal() + calculateTax() + calculateDeliveryTotal();
-    }
-
-    // Prints the full receipt for the customer.
-    public void printReceipt() {
-        System.out.println();
-        System.out.println("Furniture Ordering System Receipt");
-        System.out.println("--------------------------------");
-        System.out.println("Customer: " + customer.getCustomerInfo());
-        System.out.println();
+    // Calculates the total assembly cost for the full order.
+    public double calculateAssemblyTotal() {
+        double assemblyTotal = 0;
 
         for (OrderItem orderItem : items) {
-            System.out.println(orderItem.getOrderLine());
+            assemblyTotal += orderItem.getAssemblyTotal();
         }
 
-        System.out.println();
-        System.out.println("Subtotal: $" + String.format("%.2f", calculateSubtotal()));
-        System.out.println("Tax: $" + String.format("%.2f", calculateTax()));
-        System.out.println("Delivery Total: $" + String.format("%.2f", calculateDeliveryTotal()));
-        System.out.println("Grand Total: $" + String.format("%.2f", calculateGrandTotal()));
+        return assemblyTotal;
+    }
+
+    // Calculates tax using the subtotal and assembly total.
+    public double calculateTax() {
+        return (calculateSubtotal() + calculateAssemblyTotal()) * TAX_RATE;
+    }
+
+    // Calculates the final total including subtotal, assembly, tax, and delivery.
+    public double calculateGrandTotal() {
+        return calculateSubtotal() + calculateAssemblyTotal() + calculateTax() + calculateDeliveryTotal();
+    }
+
+    // Builds and returns the full receipt as a String.
+    public String buildReceipt() {
+        StringBuilder receipt = new StringBuilder();
+
+        receipt.append("Furniture Ordering System Receipt\n");
+        receipt.append("================================\n");
+        receipt.append("Customer: ").append(customer.getCustomerInfo()).append("\n");
+        receipt.append("Delivery Type: ").append(expressDelivery ? "Express" : "Standard").append("\n");
+        receipt.append("\nOrdered Items:\n");
+
+        for (OrderItem orderItem : items) {
+            receipt.append(orderItem.getReceiptLine()).append("\n");
+        }
+
+        receipt.append("\nSubtotal: ").append(AppUtility.formatMoney(calculateSubtotal())).append("\n");
+        receipt.append("Assembly Total: ").append(AppUtility.formatMoney(calculateAssemblyTotal())).append("\n");
+        receipt.append("Tax: ").append(AppUtility.formatMoney(calculateTax())).append("\n");
+        receipt.append("Delivery Total: ").append(AppUtility.formatMoney(calculateDeliveryTotal())).append("\n");
+        receipt.append("Grand Total: ").append(AppUtility.formatMoney(calculateGrandTotal())).append("\n");
+        receipt.append("\nCatalog Items Created: ").append(FurnitureItem.getItemCounter()).append("\n");
+
+        return receipt.toString();
     }
 }

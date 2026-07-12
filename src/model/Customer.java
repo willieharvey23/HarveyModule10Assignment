@@ -13,6 +13,21 @@ public class Customer {
         this.address = address;
     }
 
+    // Returns the customer name.
+    public String getName() {
+        return name;
+    }
+
+    // Returns the customer phone number.
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    // Returns the customer delivery address.
+    public String getAddress() {
+        return address;
+    }
+
     // Returns the customer information in one readable line.
     public String getCustomerInfo() {
         return name + " | Phone: " + phoneNumber + " | Address: " + address;
